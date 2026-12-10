@@ -22,7 +22,7 @@ font-family: "Optimistic Mono", ui-monospace, monospace;
 </style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>開心返埋嚟喇！</title>
+<title>開心返埋嚟！</title>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -48,7 +48,7 @@ body{font-family:"Noto Sans TC",sans-serif;background:#f3f3f3;color:#3d4a68;min-
 </style>
 </head>
 <body>
-<div class="top"><h1>開心返埋嚟喇！</h1></div>
+<div class="top"><h1>開心返埋嚟！</h1></div>
 <div class="card">
 <div class="row">
 <div class="pet-name" id="petName"></div>
@@ -60,7 +60,7 @@ body{font-family:"Noto Sans TC",sans-serif;background:#f3f3f3;color:#3d4a68;min-
 <div class="details-label">詳情</div>
 <div class="bio" id="details"></div>
 <div class="footer">請用電話感應此NFC以聯絡物主</div>
-<div class="hint" id="status">預覽模式：換咗 Sheet 連結之後，?contact=xxx 就會自動顯示唔同人</div>
+<div class="hint" id="status"></div>
 </div>
 
 <script>
@@ -90,7 +90,7 @@ return rows.filter(r=>r.join("").trim()!=="");
 
 async function load(){
 if(SHEET_CSV_URL.includes("你的SHEET_ID")){
-document.getElementById("status").textContent = "預覽模式：換咗 Sheet 連結之後，?contact=xxx 就會自動顯示唔同人";
+document.getElementById("status").textContent = "";
 return;
 }
 try{
