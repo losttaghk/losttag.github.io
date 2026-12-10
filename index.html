@@ -36,9 +36,10 @@ body{font-family:"Noto Sans TC",sans-serif;background:#f3f3f3;color:#3d4a68;min-
 .label{font-size:28px;margin-bottom:6px}
 .contact{font-size:32px;color:#111;font-weight:500;letter-spacing:1px}
 .contact a{color:#111;text-decoration:none}
+.details-label{margin-top:44px;font-size:28px}
 .bio{margin-top:44px;font-size:26px;line-height:1.7;max-width:720px;white-space:pre-line}
 .footer{margin-top:58px;text-align:right;font-size:26px;line-height:1.6}
-.hint{margin-top:18px;text-align:center;font-size:13px;color:#999}
+.hint{margin-top:18px;text-align:center;font-size:13px;color:#999;display:none}
 @media(max-width:640px){
 .top{padding:56px 20px 44px}.top h1{font-size:48px}
 .card{padding:42px 22px 38px}.row{gap:18px}
@@ -60,20 +61,15 @@ body{font-family:"Noto Sans TC",sans-serif;background:#f3f3f3;color:#3d4a68;min-
 <div class="details-label">詳情</div>
 <div class="bio" id="details">你好，我係 CAROL 嘅主人。如果搵到 CAROL，麻煩打俾我，唔該晒！</div>
 <div class="footer">請用電話感應此NFC以聯絡物主</div>
-<div class="hint" id="status">預覽模式：換咗 Sheet 連結之後，?contact=xxx 就會自動顯示唔同人</div>
+<div class="hint" id="status"></div>
 </div>
 
 <script>
-// ★★★ 換呢度：貼你 Google Sheet「發佈到網路」嘅 CSV 連結 ★★★
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT8ny_-HDr_jomxytMEQNFQi53gF3nzA9-HhFDSD234HHBNPl9QxIVLK8BpOtSix3hux7tR0IqBbNGw/pub?output=csv";
-
-// 而家得 3 欄：contact,name,details，contact 做關鍵碼
-// Sheet 例如：23562133,CAROL,你好，我係 CAROL 嘅主人...
-// Form 問題都要係呢 3 個：contact,name,details
+// 3 欄：contact,name,details，contact 做關鍵碼
 const params = new URLSearchParams(location.search);
 const cleanPhone = (s) => (s || "").replace(/[^0-9]/g, "").replace(/^852/, "").slice(-8);
 const wantedContact = cleanPhone(params.get("contact") || params.get("phone") || params.get("id") || "23562133");
-
 function parseCSV(text){
 const rows=[]; let row=[], cur="", inQ=false;
 for(let i=0;i<text.length;i++){
@@ -87,15 +83,19 @@ cur+=c;
 if(cur!==""||row.length) {row.push(cur); rows.push(row);}
 return rows.filter(r=>r.join("").trim()!=="");
 }
-
+function setStatus(t){ const el=document.getElementById("status"); el.textContent=t; el.style.display = t ? "block" : "none"; }
 async function load(){
 if(SHEET_CSV_URL.includes("你的SHEET_ID")){
-document.getElementById("status").textContent = "預覽模式：換咗 Sheet 連結之後，?contact=xxx 就會自動顯示唔同人";
+setStatus( "預覽模式：換咗 Sheet 連結之後，?contact=xxx 就會自動顯示唔同人");
 return;
 }
 try{
 const res = await fetch(SHEET_CSV_URL);
 const csvText = await res.text();
+if(csvText.trim().toLowerCase().startsWith("<!doctype") || csvText.trim().startsWith("<html")){
+setStatus( "條 Sheet link 錯咗：你貼咗普通 Sheet 嗰條 edit / 分享 link，唔係「發佈到網路」嗰條 pub?output=csv link。要去 檔案 > 分享 > 發佈到網路，copy 嗰條有 /d/e/2PACX- 開頭、尾部係 pub?output=csv 嘅 link。");
+return;
+}
 const rows = parseCSV(csvText);
 const head = rows[0].map(h=>h.trim().toLowerCase());
 const idx = k => head.indexOf(k);
@@ -103,16 +103,16 @@ const cIdx = idx("contact");
 const debug = params.get("debug") === "1";
 if(debug){
 const sheetContacts = rows.slice(1).map(r => cIdx >= 0 ? (r[cIdx]||"") : "(冇 contact 欄)").join(" | ");
-document.getElementById("status").textContent = "DEBUG：要搵=" + wantedContact + " | 行數=" + (rows.length-1) + " | 欄名=" + head.join(",") + " | Sheet 入面嘅 contact=" + sheetContacts;
+setStatus( "DEBUG：要搵=" + wantedContact + " | 行數=" + (rows.length-1) + " | 欄名=" + head.join(",") + " | Sheet 入面嘅 contact=" + sheetContacts;
 }
 if(cIdx < 0){
-document.getElementById("status").textContent = "Sheet 入面搵唔到 contact 呢欄，欄名要係 contact,name,details，而家係：" + head.join(",");
+setStatus( "Sheet 入面搵唔到 contact 呢欄，欄名要係 contact,name,details，而家係：" + head.join(",");
 return;
 }
 const all = rows.slice(1).filter(r => cleanPhone(r[cIdx]) === wantedContact);
 const found = all[all.length - 1];
 if(!found){
-if(!debug) document.getElementById("status").textContent = "搵唔到呢個電話嘅資料，請檢查 Sheet 入面嘅 contact";
+if(!debug) setStatus( "搵唔到呢個電話嘅資料，請檢查 Sheet 入面嘅 contact");
 return;
 }
 const name = found[idx("name")] || "CAROL";
@@ -124,8 +124,9 @@ document.getElementById("contactText").textContent = contact;
 document.getElementById("contactLink").href = "tel:" + contact.replace(/[^0-9+]/g,"");
 document.getElementById("details").textContent = details;
 document.title = name + " - 開心返埋嚟喇！";
+setStatus("");
 }catch(e){
-document.getElementById("status").textContent = "讀唔到 Google Sheet，請檢查有冇發佈到網路";
+setStatus( "讀唔到 Google Sheet，請檢查有冇發佈到網路");
 }
 }
 load();
