@@ -1,65 +1,116 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
+<html lang="zh-Hant"><head><style>
+@font-face {
+font-family: "Optimistic";
+font-style: normal;
+font-weight: 400 600;
+font-display: swap;
+src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+font-family: "Optimistic Mono";
+font-style: normal;
+font-weight: 400;
+font-display: swap;
+src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>開心返埋嚟！</title>
+<title>開心返埋嚟喇！</title>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui, -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans HK";}
-body{
-    min-height:100vh;
-    display:flex;
-    flex-direction:column;
-}
-.top{
-    background:#e6ebf5;
-    padding:60px 20px;
-    text-align:center;
-}
-.top h1{
-    color:#4a5470;
-    font-weight:400;
-    font-size:clamp(2.2rem,6vw,3rem);
-}
-.bottom{
-    flex-grow:1;
-    padding:40px 30px;
-    color:#4a5470;
-}
-.name{
-    font-size:clamp(4rem,14vw,7rem);
-    font-weight:500;
-    letter-spacing:4px;
-    margin-bottom:30px;
-}
-.info-line{
-    text-align:right;
-    font-size:1.6rem;
-    line-height:1.8;
-}
-.info-line a{
-    color:#222;
-    text-decoration:none;
-    font-size:2rem;
-}
-.footer-text{
-    margin-top:80px;
-    text-align:right;
-    font-size:1.4rem;
-}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Noto Sans TC",sans-serif;background:#e8e8e8;color:#3d4a68}
+/* 手機版：成個版面鎖做手機闊度，置中 */
+.page{max-width:430px;margin:0 auto;background:#fff;min-height:100dvh;box-shadow:0 0 24px rgba(0,0,0,.08)}
+/* 上面 banner：固定 16:9，唔會拉變形 */
+.top{background:#dbe0f0;line-height:0}
+.top-img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.card{padding:34px 24px 32px}
+.pet-name{font-family:Georgia,serif;font-size:62px;line-height:1;font-weight:400;letter-spacing:-1px;word-break:break-word}
+.info{margin-top:22px}
+.label{font-size:19px;margin-bottom:4px}
+.contact{font-size:26px;color:#111;font-weight:500;letter-spacing:.5px}
+.contact a{color:#111;text-decoration:none}
+.bio{margin-top:28px;font-size:20px;line-height:1.75;white-space:pre-line}
+.footer{margin-top:36px;text-align:right;font-size:19px;line-height:1.6}
+.hint{margin-top:16px;text-align:center;font-size:12px;color:#999}
+/* 電腦開都唔會變到好闊，依然似手機 */
+@media(min-width:431px){ body{padding:24px 0} .page{border-radius:20px;overflow:hidden;min-height:auto} }
 </style>
 </head>
 <body>
-<div class="top">
-    <h1>開心返埋嚟！</h1>
+<div class="page">
+<div class="top"><img src="top-banner-16x9.png" alt="開心返埋嚟喇！" class="top-img"></div>
+<div class="card">
+<div class="row">
+<div class="pet-name" id="petName">CAROL</div>
+<div class="info">
+<div class="label">造訪我們</div>
+<div class="contact"><a id="contactLink" href="tel:23562133"><span id="contactText">23562133</span></a></div>
 </div>
-<div class="bottom">
-    <div class="name">CAROL</div>
-    <div class="info-line">
-        造訪我們<br>
-        <a href="tel:23562133">23562133</a>
-    </div>
-    <div class="footer-text">請用電話感應此NFC以聯絡物主</div>
 </div>
-</body>
-</html>
+<div class="bio" id="bio">你好，我係 CAROL 嘅主人。如果搵到 CAROL，麻煩打俾我，唔該晒！</div>
+<div class="footer">請用電話感應此NFC以聯絡物主</div>
+<div class="hint" id="status">預覽模式：換咗 Sheet 連結之後，?id=xxx 就會自動顯示唔同寵物</div>
+</div>
+</div>
+
+<script>
+// ★★★ 換呢度：貼你 Google Sheet「發佈到網路」嘅 CSV 連結 ★★★
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/你的SHEET_ID/pub?output=csv";
+
+// Sheet 第一行必須係：id,name,contact,bio
+// 例如：carol01,CAROL,23562133,你好，我係 CAROL 嘅主人...
+const params = new URLSearchParams(location.search);
+const wantedId = (params.get("id") || "carol01").trim().toLowerCase();
+
+function parseCSV(text){
+const rows=[]; let row=[], cur="", inQ=false;
+for(let i=0;i<text.length;i++){
+const c=text[i], n=text[i+1];
+if(c==='"' && inQ && n==='"'){cur+='"';i++;continue;}
+if(c==='"'){inQ=!inQ;continue;}
+if(!inQ && c===","){row.push(cur);cur="";continue;}
+if(!inQ && (c==="\n"||c==="\r")){ if(c==="\r"&&n==="\n")i++; row.push(cur); rows.push(row); row=[]; cur=""; continue;}
+cur+=c;
+}
+if(cur!==""||row.length) {row.push(cur); rows.push(row);}
+return rows.filter(r=>r.join("").trim()!=="");
+}
+
+async function load(){
+if(SHEET_CSV_URL.includes("你的SHEET_ID")){
+document.getElementById("status").textContent = "預覽模式：換咗 Sheet 連結之後，?id=xxx 就會自動顯示唔同寵物";
+return;
+}
+try{
+const res = await fetch(SHEET_CSV_URL);
+const rows = parseCSV(await res.text());
+const head = rows[0].map(h=>h.trim().toLowerCase());
+const idx = k => head.indexOf(k);
+const found = rows.slice(1).find(r => (r[idx("id")]||"").trim().toLowerCase() === wantedId);
+if(!found){ document.getElementById("status").textContent = "搵唔到呢張卡嘅資料，請檢查 Sheet 入面嘅 id"; return; }
+const name = found[idx("name")] || "CAROL";
+const contact = found[idx("contact")] || "";
+const bio = found[idx("bio")] || "";
+document.getElementById("petName").textContent = name;
+document.getElementById("contactText").textContent = contact;
+document.getElementById("contactLink").href = "tel:" + contact.replace(/[^0-9+]/g,"");
+document.getElementById("bio").textContent = bio;
+document.title = name + " - 開心返埋嚟喇！";
+}catch(e){
+document.getElementById("status").textContent = "讀唔到 Google Sheet，請檢查有冇發佈到網路";
+}
+}
+load();
+</script>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
+
+</body></html>
