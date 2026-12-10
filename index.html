@@ -26,28 +26,30 @@ font-family: "Optimistic Mono", ui-monospace, monospace;
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:"Noto Sans TC",sans-serif;background:#e8e8e8;color:#3d4a68}
-/* 手機版：成個版面鎖做手機闊度，置中 */
-.page{max-width:430px;margin:0 auto;background:#fff;min-height:100dvh;box-shadow:0 0 24px rgba(0,0,0,.08)}
-/* 上面 banner：固定 16:9，唔會拉變形 */
-.top{background:#dbe0f0;line-height:0}
-.top-img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-.card{padding:34px 24px 32px}
-.pet-name{font-family:Georgia,serif;font-size:62px;line-height:1;font-weight:400;letter-spacing:-1px;word-break:break-word}
-.info{margin-top:22px}
-.label{font-size:19px;margin-bottom:4px}
-.contact{font-size:26px;color:#111;font-weight:500;letter-spacing:.5px}
+body{font-family:"Noto Sans TC",sans-serif;background:#f3f3f3;color:#3d4a68;min-height:100vh}
+.top{background:#dbe0f0;padding:72px 24px 58px;text-align:center}
+.top h1{font-family:"Ma Shan Zheng",cursive;font-weight:400;font-size:64px;line-height:1.15;letter-spacing:2px}
+.card{background:#fff;padding:56px 28px 48px;max-width:900px;margin:0 auto}
+.row{display:flex;align-items:flex-start;gap:56px;flex-wrap:wrap}
+.pet-name{font-family:Georgia,serif;font-size:96px;line-height:1;font-weight:400;letter-spacing:-2px;min-width:280px}
+.info{padding-top:14px}
+.label{font-size:28px;margin-bottom:6px}
+.contact{font-size:32px;color:#111;font-weight:500;letter-spacing:1px}
 .contact a{color:#111;text-decoration:none}
-.bio{margin-top:28px;font-size:20px;line-height:1.75;white-space:pre-line}
-.footer{margin-top:36px;text-align:right;font-size:19px;line-height:1.6}
-.hint{margin-top:16px;text-align:center;font-size:12px;color:#999}
-/* 電腦開都唔會變到好闊，依然似手機 */
-@media(min-width:431px){ body{padding:24px 0} .page{border-radius:20px;overflow:hidden;min-height:auto} }
+.bio{margin-top:10px;font-size:26px;line-height:1.7;max-width:720px;white-space:pre-line}
+.details-label{margin-top:44px;font-size:28px}
+.footer{margin-top:58px;text-align:right;font-size:26px;line-height:1.6}
+.hint{margin-top:18px;text-align:center;font-size:13px;color:#999}
+@media(max-width:640px){
+.top{padding:56px 20px 44px}.top h1{font-size:48px}
+.card{padding:42px 22px 38px}.row{gap:18px}
+.pet-name{font-size:72px;min-width:auto}.label{font-size:22px}
+.contact{font-size:27px}.bio{font-size:22px}.footer{font-size:21px}
+}
 </style>
 </head>
 <body>
-<div class="page">
-<div class="top"><img src="top-banner-16x9.png" alt="開心返埋嚟喇！" class="top-img"></div>
+<div class="top"><h1>開心返埋嚟喇！</h1></div>
 <div class="card">
 <div class="row">
 <div class="pet-name" id="petName">CAROL</div>
@@ -56,20 +58,23 @@ body{font-family:"Noto Sans TC",sans-serif;background:#e8e8e8;color:#3d4a68}
 <div class="contact"><a id="contactLink" href="tel:23562133"><span id="contactText">23562133</span></a></div>
 </div>
 </div>
-<div class="bio" id="bio">你好，我係 CAROL 嘅主人。如果搵到 CAROL，麻煩打俾我，唔該晒！</div>
+<div class="details-label">詳情</div>
+<div class="bio" id="details">你好，我係 CAROL 嘅主人。如果搵到 CAROL，麻煩打俾我，唔該晒！</div>
 <div class="footer">請用電話感應此NFC以聯絡物主</div>
-<div class="hint" id="status">預覽模式：換咗 Sheet 連結之後，?id=xxx 就會自動顯示唔同寵物</div>
-</div>
+<div class="hint" id="status">預覽模式：換咗 Sheet 連結之後，?contact=xxx 就會自動顯示唔同人</div>
 </div>
 
 <script>
 // ★★★ 換呢度：貼你 Google Sheet「發佈到網路」嘅 CSV 連結 ★★★
-const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/你的SHEET_ID/pub?output=csv";
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT8ny_-HDr_jomxytMEQNFQi53gF3nzA9-HhFDSD234HHBNPl9QxIVLK8BpOtSix3hux7tR0IqBbNGw/pubhtml";
 
-// Sheet 第一行必須係：id,name,contact,bio
-// 例如：carol01,CAROL,23562133,你好，我係 CAROL 嘅主人...
+// 而家得 3 欄：contact,name,details，contact 做關鍵碼
+// Sheet 例如：23562133,CAROL,你好，我係 CAROL 嘅主人...
+// Form 問題都要係呢 3 個：contact,name,details
 const params = new URLSearchParams(location.search);
-const wantedId = (params.get("id") || "carol01").trim().toLowerCase();
+const cleanPhone = (s) => (s || "").replace(/[^0-9]/g, "").replace(/^852/, "").slice(-8);
+// 兼容舊 link ?id=，但而家統一用 ?contact=
+const wantedContact = cleanPhone(params.get("contact") || params.get("phone") || params.get("id") || "23562133");
 
 function parseCSV(text){
 const rows=[]; let row=[], cur="", inQ=false;
@@ -87,7 +92,7 @@ return rows.filter(r=>r.join("").trim()!=="");
 
 async function load(){
 if(SHEET_CSV_URL.includes("你的SHEET_ID")){
-document.getElementById("status").textContent = "預覽模式：換咗 Sheet 連結之後，?id=xxx 就會自動顯示唔同寵物";
+document.getElementById("status").textContent = "預覽模式：換咗 Sheet 連結之後，?contact=xxx 就會自動顯示唔同人";
 return;
 }
 try{
@@ -95,15 +100,19 @@ const res = await fetch(SHEET_CSV_URL);
 const rows = parseCSV(await res.text());
 const head = rows[0].map(h=>h.trim().toLowerCase());
 const idx = k => head.indexOf(k);
-const found = rows.slice(1).find(r => (r[idx("id")]||"").trim().toLowerCase() === wantedId);
-if(!found){ document.getElementById("status").textContent = "搵唔到呢張卡嘅資料，請檢查 Sheet 入面嘅 id"; return; }
+// 用 contact 搵人，Form 每填一次就加多一行，攞最底、最新嗰行
+const all = rows.slice(1).filter(r => cleanPhone(r[idx("contact")]) === wantedContact);
+const found = all[all.length - 1];
+if(!found){ document.getElementById("status").textContent = "搵唔到呢個電話嘅資料，請檢查 Sheet 入面嘅 contact"; return; }
 const name = found[idx("name")] || "CAROL";
 const contact = found[idx("contact")] || "";
-const bio = found[idx("bio")] || "";
+// details 兼容舊欄名 bio
+const detailsIdx = ["details", "bio", "詳情"].map(k => idx(k)).find(i => i >= 0);
+const details = detailsIdx >= 0 ? (found[detailsIdx] || "") : "";
 document.getElementById("petName").textContent = name;
 document.getElementById("contactText").textContent = contact;
 document.getElementById("contactLink").href = "tel:" + contact.replace(/[^0-9+]/g,"");
-document.getElementById("bio").textContent = bio;
+document.getElementById("details").textContent = details;
 document.title = name + " - 開心返埋嚟喇！";
 }catch(e){
 document.getElementById("status").textContent = "讀唔到 Google Sheet，請檢查有冇發佈到網路";
