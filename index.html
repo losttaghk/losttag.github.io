@@ -36,8 +36,7 @@ body{font-family:"Noto Sans TC",sans-serif;background:#f3f3f3;color:#3d4a68;min-
 .label{font-size:28px;margin-bottom:6px}
 .contact{font-size:32px;color:#111;font-weight:500;letter-spacing:1px}
 .contact a{color:#111;text-decoration:none}
-.bio{margin-top:10px;font-size:26px;line-height:1.7;max-width:720px;white-space:pre-line}
-.details-label{margin-top:44px;font-size:28px}
+.bio{margin-top:44px;font-size:26px;line-height:1.7;max-width:720px;white-space:pre-line}
 .footer{margin-top:58px;text-align:right;font-size:26px;line-height:1.6}
 .hint{margin-top:18px;text-align:center;font-size:13px;color:#999}
 @media(max-width:640px){
@@ -66,14 +65,13 @@ body{font-family:"Noto Sans TC",sans-serif;background:#f3f3f3;color:#3d4a68;min-
 
 <script>
 // ★★★ 換呢度：貼你 Google Sheet「發佈到網路」嘅 CSV 連結 ★★★
-const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT8ny_-HDr_jomxytMEQNFQi53gF3nzA9-HhFDSD234HHBNPl9QxIVLK8BpOtSix3hux7tR0IqBbNGw/pubhtml";
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/你的SHEET_ID/pub?output=csv";
 
 // 而家得 3 欄：contact,name,details，contact 做關鍵碼
 // Sheet 例如：23562133,CAROL,你好，我係 CAROL 嘅主人...
 // Form 問題都要係呢 3 個：contact,name,details
 const params = new URLSearchParams(location.search);
 const cleanPhone = (s) => (s || "").replace(/[^0-9]/g, "").replace(/^852/, "").slice(-8);
-// 兼容舊 link ?id=，但而家統一用 ?contact=
 const wantedContact = cleanPhone(params.get("contact") || params.get("phone") || params.get("id") || "23562133");
 
 function parseCSV(text){
@@ -97,16 +95,28 @@ return;
 }
 try{
 const res = await fetch(SHEET_CSV_URL);
-const rows = parseCSV(await res.text());
+const csvText = await res.text();
+const rows = parseCSV(csvText);
 const head = rows[0].map(h=>h.trim().toLowerCase());
 const idx = k => head.indexOf(k);
-// 用 contact 搵人，Form 每填一次就加多一行，攞最底、最新嗰行
-const all = rows.slice(1).filter(r => cleanPhone(r[idx("contact")]) === wantedContact);
+const cIdx = idx("contact");
+const debug = params.get("debug") === "1";
+if(debug){
+const sheetContacts = rows.slice(1).map(r => cIdx >= 0 ? (r[cIdx]||"") : "(冇 contact 欄)").join(" | ");
+document.getElementById("status").textContent = "DEBUG：要搵=" + wantedContact + " | 行數=" + (rows.length-1) + " | 欄名=" + head.join(",") + " | Sheet 入面嘅 contact=" + sheetContacts;
+}
+if(cIdx < 0){
+document.getElementById("status").textContent = "Sheet 入面搵唔到 contact 呢欄，欄名要係 contact,name,details，而家係：" + head.join(",");
+return;
+}
+const all = rows.slice(1).filter(r => cleanPhone(r[cIdx]) === wantedContact);
 const found = all[all.length - 1];
-if(!found){ document.getElementById("status").textContent = "搵唔到呢個電話嘅資料，請檢查 Sheet 入面嘅 contact"; return; }
+if(!found){
+if(!debug) document.getElementById("status").textContent = "搵唔到呢個電話嘅資料，請檢查 Sheet 入面嘅 contact";
+return;
+}
 const name = found[idx("name")] || "CAROL";
-const contact = found[idx("contact")] || "";
-// details 兼容舊欄名 bio
+const contact = found[cIdx] || "";
 const detailsIdx = ["details", "bio", "詳情"].map(k => idx(k)).find(i => i >= 0);
 const details = detailsIdx >= 0 ? (found[detailsIdx] || "") : "";
 document.getElementById("petName").textContent = name;
