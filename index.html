@@ -1,67 +1,285 @@
-<html lang="zh-Hant"><head><style>
-@font-face {
-font-family: "Optimistic";
-font-style: normal;
-font-weight: 400 600;
-font-display: swap;
-src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-font-family: "Optimistic Mono";
-font-style: normal;
-font-weight: 400;
-font-display: swap;
-src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>開心返埋嚟！</title>
-<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:"Noto Sans TC",sans-serif;background:#f3f3f3;color:#3d4a68;min-height:100vh}
-.top{background:#dbe0f0;padding:72px 24px 58px;text-align:center}
-.top h1{font-family:"Ma Shan Zheng",cursive;font-weight:400;font-size:64px;line-height:1.15;letter-spacing:2px}
-.card{background:#fff;padding:56px 28px 48px;max-width:900px;margin:0 auto}
-.row{display:flex;align-items:flex-start;gap:56px;flex-wrap:wrap}
-.pet-name{font-family:Georgia,serif;font-size:96px;line-height:1;font-weight:400;letter-spacing:-2px;min-width:280px}
-.info{padding-top:14px}
-.label{font-size:28px;margin-bottom:6px}
-.contact{font-size:32px;color:#111;font-weight:500;letter-spacing:1px}
-.contact a{color:#111;text-decoration:none}
-.bio{margin-top:44px;font-size:26px;line-height:1.7;max-width:720px;white-space:pre-line}
-.footer{margin-top:58px;text-align:right;font-size:26px;line-height:1.6}
-.hint{margin-top:18px;text-align:center;font-size:13px;color:#999}
-@media(max-width:640px){
-.top{padding:56px 20px 44px}.top h1{font-size:48px}
-.card{padding:42px 22px 38px}.row{gap:18px}
-.pet-name{font-size:72px;min-width:auto}.label{font-size:22px}
-.contact{font-size:27px}.bio{font-size:22px}.footer{font-size:21px}
-}
+  :root {
+    --bg: #f7f4ef;
+    --card: #ffffff;
+    --ink: #2c3345;
+    --muted: #6b7280;
+    --accent: #3d5a80;
+    --soft: #e8eef6;
+    --line: #e6e2da;
+    --success: #2f6b4f;
+    --radius: 22px;
+    --shadow: 0 12px 40px rgba(44, 51, 69, 0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    min-height: 100%;
+  }
+
+  body {
+    font-family: "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #e9f0ff 0%, transparent 55%),
+      radial-gradient(900px 500px at 100% 0%, #f8ebe3 0%, transparent 50%),
+      var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 28px 18px 48px;
+  }
+
+  /* Header */
+  .hero {
+    text-align: center;
+    padding: 28px 12px 18px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.75);
+    border: 1px solid rgba(255,255,255,0.9);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 8px 14px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 16px rgba(61, 90, 128, 0.06);
+  }
+
+  .hero h1 {
+    font-family: "Ma Shan Zheng", cursive;
+    font-weight: 400;
+    font-size: clamp(42px, 10vw, 64px);
+    line-height: 1.15;
+    letter-spacing: 2px;
+    color: var(--ink);
+  }
+
+  .hero p {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  /* Main card */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(255,255,255,0.8);
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .card-inner {
+    padding: 28px 24px 26px;
+  }
+
+  .identity {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .pet-name {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(48px, 12vw, 78px);
+    line-height: 1.05;
+    font-weight: 400;
+    letter-spacing: -1.5px;
+    color: var(--ink);
+    word-break: break-word;
+  }
+
+  .contact-block {
+    background: linear-gradient(180deg, #f4f7fb 0%, #eef3f9 100%);
+    border: 1px solid #e3eaf3;
+    border-radius: 16px;
+    padding: 16px 18px;
+  }
+
+  .label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+
+  .contact {
+    font-size: clamp(22px, 5.5vw, 28px);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .contact a {
+    color: var(--accent);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .contact a:active {
+    opacity: 0.75;
+  }
+
+  .phone-icon {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  /* Details */
+  .section {
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+  }
+
+  .bio {
+    font-size: clamp(16px, 4.2vw, 18px);
+    line-height: 1.75;
+    color: #3a4154;
+    white-space: pre-line;
+    word-break: break-word;
+  }
+
+  /* Footer tip */
+  .footer-tip {
+    margin-top: 28px;
+    background: #f8f6f2;
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: #4b5563;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .footer-tip svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--accent);
+  }
+
+  /* Status / debug */
+  .hint {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 12px;
+    color: #9ca3af;
+    word-break: break-all;
+    padding: 0 8px;
+  }
+
+  .hint:empty {
+    display: none;
+  }
+
+  /* Loading skeleton feel */
+  .is-loading .pet-name,
+  .is-loading .contact,
+  .is-loading .bio {
+    color: transparent;
+    background: linear-gradient(90deg, #eceff4 25%, #f7f8fa 50%, #eceff4 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s ease-in-out infinite;
+    border-radius: 8px;
+  }
+
+  .is-loading .pet-name { min-height: 1.1em; width: 55%; }
+  .is-loading .contact { min-height: 1.2em; width: 40%; display: inline-block; }
+  .is-loading .bio { min-height: 4.5em; }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  @media (min-width: 640px) {
+    .page { padding: 40px 24px 64px; }
+    .card-inner { padding: 36px 36px 32px; }
+    .identity {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 28px;
+    }
+    .pet-name { flex: 1; min-width: 0; }
+    .contact-block { min-width: 220px; }
+  }
 </style>
 </head>
 <body>
-<div class="top"><h1>開心返埋嚟！</h1></div>
-<div class="card">
-<div class="row">
-<div class="pet-name" id="petName"></div>
-<div class="info">
-<div class="label">聯絡電話</div>
-<div class="contact"><a id="contactLink" href="tel:23562133"><span id="contactText"></span></a></div>
-</div>
-</div>
-<div class="details-label">詳情</div>
-<div class="bio" id="details"></div>
-<div class="footer">請用電話感應此NFC以聯絡物主</div>
-<div class="hint" id="status"></div>
-</div>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-badge">尋回 · 聯絡物主</div>
+      <h1>開心返埋嚟！</h1>
+      <p>掃描 NFC 即可查看物品資料</p>
+    </header>
+
+    <main class="card is-loading" id="mainCard">
+      <div class="card-inner">
+        <div class="identity">
+          <div class="pet-name" id="petName">—</div>
+          <div class="contact-block">
+            <div class="label">聯絡電話</div>
+            <div class="contact">
+              <a id="contactLink" href="tel:23562133">
+                <svg class="phone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+                </svg>
+                <span id="contactText">—</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">詳情</div>
+          <div class="bio" id="details">—</div>
+        </div>
+
+        <div class="footer-tip">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <span>請用電話感應此 NFC 以聯絡物主</span>
+        </div>
+      </div>
+    </main>
+
+    <div class="hint" id="status"></div>
+  </div>
 
 <script>
 // ★★★ 換呢度：貼你 Google Sheet「發佈到網路」嘅 CSV 連結 ★★★
@@ -75,63 +293,66 @@ const cleanPhone = (s) => (s || "").replace(/[^0-9]/g, "").replace(/^852/, "").s
 const wantedContact = cleanPhone(params.get("contact") || params.get("phone") || params.get("id") || "23562133");
 
 function parseCSV(text){
-const rows=[]; let row=[], cur="", inQ=false;
-for(let i=0;i<text.length;i++){
-const c=text[i], n=text[i+1];
-if(c==='"' && inQ && n==='"'){cur+='"';i++;continue;}
-if(c==='"'){inQ=!inQ;continue;}
-if(!inQ && c===","){row.push(cur);cur="";continue;}
-if(!inQ && (c==="\n"||c==="\r")){ if(c==="\r"&&n==="\n")i++; row.push(cur); rows.push(row); row=[]; cur=""; continue;}
-cur+=c;
-}
-if(cur!==""||row.length) {row.push(cur); rows.push(row);}
-return rows.filter(r=>r.join("").trim()!=="");
+  const rows=[]; let row=[], cur="", inQ=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i], n=text[i+1];
+    if(c==='"' && inQ && n==='"'){cur+='"';i++;continue;}
+    if(c==='"'){inQ=!inQ;continue;}
+    if(!inQ && c===","){row.push(cur);cur="";continue;}
+    if(!inQ && (c==="\n"||c==="\r")){ if(c==="\r"&&n==="\n")i++; row.push(cur); rows.push(row); row=[]; cur=""; continue;}
+    cur+=c;
+  }
+  if(cur!==""||row.length) {row.push(cur); rows.push(row);}
+  return rows.filter(r=>r.join("").trim()!=="");
 }
 
 async function load(){
-if(SHEET_CSV_URL.includes("你的SHEET_ID")){
-document.getElementById("status").textContent = "";
-return;
-}
-try{
-const res = await fetch(SHEET_CSV_URL);
-const csvText = await res.text();
-const rows = parseCSV(csvText);
-const head = rows[0].map(h=>h.trim().toLowerCase());
-const idx = k => head.indexOf(k);
-const cIdx = idx("contact");
-const debug = params.get("debug") === "1";
-if(debug){
-const sheetContacts = rows.slice(1).map(r => cIdx >= 0 ? (r[cIdx]||"") : "(冇 contact 欄)").join(" | ");
-document.getElementById("status").textContent = "DEBUG：要搵=" + wantedContact + " | 行數=" + (rows.length-1) + " | 欄名=" + head.join(",") + " | Sheet 入面嘅 contact=" + sheetContacts;
-}
-if(cIdx < 0){
-document.getElementById("status").textContent = "Sheet 入面搵唔到 contact 呢欄，欄名要係 contact,name,details，而家係：" + head.join(",");
-return;
-}
-const all = rows.slice(1).filter(r => cleanPhone(r[cIdx]) === wantedContact);
-const found = all[all.length - 1];
-if(!found){
-if(!debug) document.getElementById("status").textContent = "搵唔到呢個電話嘅資料，請檢查 Sheet 入面嘅 contact";
-return;
-}
-const name = found[idx("name")] || "CAROL";
-const contact = found[cIdx] || "";
-const detailsIdx = ["details", "bio", "詳情"].map(k => idx(k)).find(i => i >= 0);
-const details = detailsIdx >= 0 ? (found[detailsIdx] || "") : "";
-document.getElementById("petName").textContent = name;
-document.getElementById("contactText").textContent = contact;
-document.getElementById("contactLink").href = "tel:" + contact.replace(/[^0-9+]/g,"");
-document.getElementById("details").textContent = details;
-document.title = name + " - 開心返埋嚟喇！";
-}catch(e){
-document.getElementById("status").textContent = "讀唔到 Google Sheet，請檢查有冇發佈到網路";
-}
+  const mainCard = document.getElementById("mainCard");
+  if(SHEET_CSV_URL.includes("你的SHEET_ID")){
+    document.getElementById("status").textContent = "";
+    mainCard.classList.remove("is-loading");
+    return;
+  }
+  try{
+    const res = await fetch(SHEET_CSV_URL);
+    const csvText = await res.text();
+    const rows = parseCSV(csvText);
+    const head = rows[0].map(h=>h.trim().toLowerCase());
+    const idx = k => head.indexOf(k);
+    const cIdx = idx("contact");
+    const debug = params.get("debug") === "1";
+    if(debug){
+      const sheetContacts = rows.slice(1).map(r => cIdx >= 0 ? (r[cIdx]||"") : "(冇 contact 欄)").join(" | ");
+      document.getElementById("status").textContent = "DEBUG：要搵=" + wantedContact + " | 行數=" + (rows.length-1) + " | 欄名=" + head.join(",") + " | Sheet 入面嘅 contact=" + sheetContacts;
+    }
+    if(cIdx < 0){
+      document.getElementById("status").textContent = "Sheet 入面搵唔到 contact 呢欄，欄名要係 contact,name,details，而家係：" + head.join(",");
+      mainCard.classList.remove("is-loading");
+      return;
+    }
+    const all = rows.slice(1).filter(r => cleanPhone(r[cIdx]) === wantedContact);
+    const found = all[all.length - 1];
+    if(!found){
+      if(!debug) document.getElementById("status").textContent = "搵唔到呢個電話嘅資料，請檢查 Sheet 入面嘅 contact";
+      mainCard.classList.remove("is-loading");
+      return;
+    }
+    const name = found[idx("name")] || "CAROL";
+    const contact = found[cIdx] || "";
+    const detailsIdx = ["details", "bio", "詳情"].map(k => idx(k)).find(i => i >= 0);
+    const details = detailsIdx >= 0 ? (found[detailsIdx] || "") : "";
+    document.getElementById("petName").textContent = name;
+    document.getElementById("contactText").textContent = contact;
+    document.getElementById("contactLink").href = "tel:" + contact.replace(/[^0-9+]/g,"");
+    document.getElementById("details").textContent = details;
+    document.title = name + " - 開心返埋嚟喇！";
+    mainCard.classList.remove("is-loading");
+  }catch(e){
+    document.getElementById("status").textContent = "讀唔到 Google Sheet，請檢查有冇發佈到網路";
+    mainCard.classList.remove("is-loading");
+  }
 }
 load();
 </script>
-<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
-
-</body></html>
-
-</body></html>
+</body>
+</html>
